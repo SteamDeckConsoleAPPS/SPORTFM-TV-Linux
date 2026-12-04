@@ -1,0 +1,15 @@
+build/
+node_modules/
+*.ipk
+*.tar
+*.log
+.env*
+*.pem
+*.key
+*.har
+*.saz
+profiles/
+sessions/
+research-private/
+core
+core.*

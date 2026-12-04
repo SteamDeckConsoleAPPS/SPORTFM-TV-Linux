@@ -1,0 +1,13 @@
+{
+  "distribution": "Electron for Content Security",
+  "version": "44.10.1+wvcus",
+  "electronVersion": "44.10.1",
+  "platform": "linux",
+  "arch": "x64",
+  "executableSha256": "686b2967ee133d0de96729168a7bc2a15f45b0ea7ba63146c8484910799550f3",
+  "ffmpegSha256": "646ce0836e5b1ac27c4bbf91d2e984856a538d814978696616461edb0f90876e",
+  "archive": {
+    "url": "https://github.com/castlabs/electron-releases/releases/download/v44.10.1%2Bwvcus/electron-v44.10.1%2Bwvcus-linux-x64.zip",
+    "sha256": "ee726ff1e8db21a1975b827063cb9d1f6fd024122d6ae07da4661451a00daa93"
+  }
+}
