@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SPORTFM TV
+Comment=Original TV interface for Linux owner preview
+Exec=AppRun
+Icon=sportfm-tv-linux
+Terminal=false
+Categories=AudioVideo;Player;
+StartupWMClass=sportfm-tv-linux

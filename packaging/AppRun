@@ -1,0 +1,103 @@
+#!/bin/sh
+set -eu
+umask 077
+case "$0" in */*) base=${0%/*} ;; *) base=. ;; esac
+APPDIR=$(CDPATH= cd -- "$base" && pwd)
+RUNTIME="$APPDIR/opt/electron/electron"
+APP="$APPDIR/opt/sportfm-tv-linux"
+unset ELECTRON_RUN_AS_NODE CHROME_DEVEL_SANDBOX
+
+for argument in "$@"; do
+    case "$argument" in --check|--help|--fullscreen) ;; *) printf '%s\n' 'TV_APP_ARGUMENT_INVALID' >&2; exit 64 ;; esac
+done
+
+if [ "${1:-}" = --help ]; then
+    printf '%s\n' 'SPORTFM TV Linux experimental preview' \
+      '  --fullscreen  Open in fullscreen (automatic in Steam Gaming Mode).' \
+      '  --check       Check the bundled runtime and public files without a window or network.' \
+      'First-run protected-audio setup may restart the application once.' \
+      'If FUSE is unavailable, run this AppImage with --appimage-extract-and-run.' \
+      'The Chromium sandbox remains enabled. Startup errors are stored privately in the XDG state directory.'
+    exit 0
+fi
+
+# This path starts the bundled runtime without Chromium, a display, a user
+# profile or network. The host checks only the packaged public resources.
+if [ "${1:-}" = --check ]; then
+    export ELECTRON_RUN_AS_NODE=1
+    exec "$RUNTIME" "$APP/src/host/main.cjs" --check
+fi
+
+case "${XDG_STATE_HOME:-}" in
+    /*) state_base=$XDG_STATE_HOME ;;
+    *) state_base=${HOME:?HOME is required}/.local/state ;;
+esac
+state="$state_base/sportfm-tv-linux"
+if [ -L "$state" ]; then
+    printf '%s\n' 'TV_APP_UNSAFE_STATE_DIRECTORY' >&2
+    exit 73
+fi
+mkdir -p -- "$state"
+chmod 700 -- "$state"
+log="$state/startup.log"
+if [ -L "$log" ]; then
+    printf '%s\n' 'TV_APP_UNSAFE_STARTUP_LOG' >&2
+    exit 73
+fi
+: > "$log"
+chmod 600 -- "$log"
+fail() {
+    printf '%s\n' "$1" >> "$log"
+    printf '%s\n' "$1" >&2
+}
+if [ -n "${DISPLAY:-}" ]; then
+    backend=x11
+elif [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+    backend=wayland
+else
+    fail 'TV_APP_NO_DISPLAY: Start from a graphical desktop or Steam Gaming Mode.'
+    exit 78
+fi
+
+# Keep the Chromium sandbox enabled. In particular, never silently retry with
+# --no-sandbox or change permissions on the host's sandbox configuration.
+if [ "${SteamGamepadUI:-}" = 1 ] || [ -n "${GAMESCOPE_WAYLAND_DISPLAY:-}" ]; then
+    set -- --fullscreen "$@"
+fi
+export TV_APP_LAUNCHER_RESTART=1
+restarted=0
+child=
+interrupted=0
+stop_signal=TERM
+forward_term() { interrupted=143; stop_signal=TERM; [ -z "$child" ] || kill -TERM "$child" 2>/dev/null || true; }
+forward_int() { interrupted=130; stop_signal=INT; [ -z "$child" ] || kill -INT "$child" 2>/dev/null || true; }
+trap forward_term TERM
+trap forward_int INT
+while :; do
+    [ "$interrupted" -eq 0 ] || exit "$interrupted"
+    status=0
+    "$RUNTIME" "$APP" --ozone-platform="$backend" "$@" 2>> "$log" &
+    child=$!
+    if [ "$interrupted" -ne 0 ]; then kill -s "$stop_signal" "$child" 2>/dev/null || true; fi
+    wait "$child" || status=$?
+    if [ "$interrupted" -ne 0 ]; then
+        wait "$child" 2>/dev/null || true
+        exit "$interrupted"
+    fi
+    child=
+    [ "$status" -eq 75 ] || break
+    if [ "$restarted" -eq 1 ]; then
+        fail 'TV_APP_COMPONENT_RESTART_LIMIT: Playback preparation still requires a restart. Close the app and check its setup status.'
+        exit 75
+    fi
+    restarted=1
+    printf '%s\n' 'TV_APP_COMPONENT_RESTART: Starting a new process after component preparation.' >> "$log"
+done
+trap - TERM INT
+if [ "$status" -ne 0 ]; then
+    fail "TV_APP_STARTUP_FAILED: exit $status. See the private startup.log in your XDG state directory."
+    if LC_ALL=C grep -Eiq 'No usable sandbox|SUID sandbox helper|Failed to move to new namespace|unprivileged_userns|Operation not permitted.*namespace' "$log"; then
+        fail 'TV_APP_SANDBOX_UNAVAILABLE: Chromium user namespaces must be supported by this Linux session. The sandbox was not disabled.'
+    fi
+fi
+exit "$status"

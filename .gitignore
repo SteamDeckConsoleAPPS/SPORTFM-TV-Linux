@@ -13,3 +13,7 @@ sessions/
 research-private/
 core
 core.*
+
+/dist/
+/provider-frontend/
+*.AppImage

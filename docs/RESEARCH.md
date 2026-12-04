@@ -21,4 +21,4 @@ The user then confirmed free-content video playback without signing in. This is 
 
 ## Remaining work
 
-Verify normal account pairing and entitled protected playback; measure video resolution/codec; exercise actual Steam Deck controls; complete portable packaging and distribution decisions. Original packages, returned provider resources and local profiles remain private and excluded from Git.
+Verify normal account pairing and entitled protected playback; measure video resolution/codec; exercise actual Steam Deck controls; verify the portable preview on physical Steam Deck. The public build input contains only a fixed generic static frontend; original IPKs, account profiles, television provisioning and raw research remain excluded from Git.

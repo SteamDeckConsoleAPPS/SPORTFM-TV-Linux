@@ -1,0 +1,115 @@
+{
+  "provider": "SPORTFM TV",
+  "frontendVersion": "1.0.1",
+  "archive": "frontend-1.0.1.tar.xz",
+  "archiveSha256": "fcf07ff63416d0b54646b86486da95e6e9e4f37dd5907141a78f617b0a82353b",
+  "containsAccountState": false,
+  "containsClientCredential": false,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 794,
+      "sha256": "f20041e0e569d6c08694777c03192c5fbfad89d1eb413daea655218365966685"
+    },
+    {
+      "path": "app.js",
+      "bytes": 245233,
+      "sha256": "efd0522e716c4164393dbb3af64d000418f6f418bf8e0d811b8f8e324768c0a2"
+    },
+    {
+      "path": "app.css",
+      "bytes": 43601,
+      "sha256": "d031dc8750b128209e6fff83ef338ad10f81f28489f98cee15cb6dd219fa47d5"
+    },
+    {
+      "path": "icon.png",
+      "bytes": 4802,
+      "sha256": "dba445158c0d14448416db75e112669c912ab10df2e63cab92a2143fb25873df"
+    },
+    {
+      "path": "largeIcon.png",
+      "bytes": 9986,
+      "sha256": "341a664687227dfd4d08eb657676279b04cc3882d06d9384055326bdea3bdffb"
+    },
+    {
+      "path": "lib/shaka-player.dash.js",
+      "bytes": 629493,
+      "sha256": "b8baf2e6e41637b0f0ad9d1e14071ffffa5e53fc18b43edf96e899671202e60e"
+    },
+    {
+      "path": "fonts/OFL.txt",
+      "bytes": 4486,
+      "sha256": "8472fd9eb5f772f2704a19a610f70ef3158a505cea304e83c1255f54eb913c2b"
+    },
+    {
+      "path": "fonts/SofiaSans-Black.ttf",
+      "bytes": 56548,
+      "sha256": "a3f1b998b9d820c7a32c26ed62f2b1911a68bdd52d0f20cc595f3931f14d3418"
+    },
+    {
+      "path": "fonts/SofiaSans-BlackItalic.ttf",
+      "bytes": 51896,
+      "sha256": "d3f8ba88749a3f4b64ef2227143c9d4a7b22ebf156c57bce9f6f8f4615ba9b8f"
+    },
+    {
+      "path": "fonts/SofiaSans-Bold.ttf",
+      "bytes": 56540,
+      "sha256": "aa48637843232c195d058f1e5a6ff92b25b085b2c2549ca7f6bc38da32fde592"
+    },
+    {
+      "path": "fonts/SofiaSans-Medium.ttf",
+      "bytes": 56536,
+      "sha256": "f1a5d7f8dd8e5641715f785ae5a4a2308348b155b03474a12773f1eb22286657"
+    },
+    {
+      "path": "fonts/SofiaSans-Regular.ttf",
+      "bytes": 56524,
+      "sha256": "e3b50edbc1e1536d2956663137e922fc96be91b97bb9f69496b75f43326b4449"
+    },
+    {
+      "path": "fonts/SofiaSans-SemiBold.ttf",
+      "bytes": 56560,
+      "sha256": "93f5fcfc7f0bcd1405d4e65232714e3b1ed2034a818ee1e1972a7a5652654487"
+    },
+    {
+      "path": "img/channel-1.svg",
+      "bytes": 4696,
+      "sha256": "6af38a3cc3c41631db0019d559a3463068fd05af6d8d5e79633c3410c475503c"
+    },
+    {
+      "path": "img/channel-2.svg",
+      "bytes": 4923,
+      "sha256": "e8eb82ac512dca8b4da3c24bba8f4d14ce55608de596e90c3ca52beae1d00241"
+    },
+    {
+      "path": "img/channel-3.svg",
+      "bytes": 5213,
+      "sha256": "2f83ee3d2d0028116e3329e720a4681a0d183b929d4267a673f8e70a533ed21b"
+    },
+    {
+      "path": "img/channel-4.svg",
+      "bytes": 4951,
+      "sha256": "acba90893c8f087bd8fd9355ff6dac31a9817e81625105bafaf98f1d90c5ea64"
+    },
+    {
+      "path": "img/channel-5.svg",
+      "bytes": 5299,
+      "sha256": "72705823072ca75ab110fa224de8e7daa213247716e6aacd89a194812b192e16"
+    },
+    {
+      "path": "img/icon-512.png",
+      "bytes": 190742,
+      "sha256": "34973ad899c8bf81eb1a816ca23d6cdee58666ce878c76e42affbd3ae290cf1c"
+    },
+    {
+      "path": "img/logo-mark.png",
+      "bytes": 40985,
+      "sha256": "5f8c8307a5a740c14553237c0cafac23763eb1f456a2d3e16e3f02f867eb08e0"
+    },
+    {
+      "path": "img/splash.jpg",
+      "bytes": 75329,
+      "sha256": "fb3c0bf485349f23e626244eab6d5377b9cd40afa7c054bc5b7f5a6aa86eb55d"
+    }
+  ]
+}
