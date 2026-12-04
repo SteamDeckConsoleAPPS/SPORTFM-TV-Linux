@@ -1,30 +1,53 @@
 # SPORTFM TV for Linux
 
-Original SPORTFM TV interface in an isolated Linux desktop host, designed for Steam Deck, Steam Machine and other Linux handheld gaming consoles.
+The original SPORTFM TV interface in a native Linux desktop host for **Steam Deck, Steam Machine and other Linux handheld gaming consoles**.
 
-![Original SPORTFM TV home on Linux](docs/screenshots/sportfm-home.webp)
+[Download AppImage — x86-64](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/download/v0.1.0-preview.1/SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage) · [Release notes and checksums](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/tag/v0.1.0-preview.1) · [Ελληνικά](#ελληνικά)
 
-## Current checkpoint
+![Original SPORTFM TV home running on Linux](docs/screenshots/sportfm-home.webp)
 
-The original television interface loads current catalogue data on Linux. A user confirmed playback of free content without signing in. Account pairing, subscription content, resolution and codec have not been verified. This is an early preview, not a stable release. The original interface and free playback were user-confirmed on Linux; the newly packaged AppImage still needs a Steam Deck test.
+## What works today
 
-The host provides controller-to-remote input, a scaled 1920 × 1080 television viewport, normal window resizing, and F11 fullscreen. Each app has its own persistent profile. Remote content runs with Chromium sandboxing, context isolation and no Node integration. The host does not emulate TV DRM or change service entitlements.
+The original TV home loads the provider's current catalogue. **Free-content video playback was confirmed by a user on Linux**, without signing in. The host supplies controller-to-remote input, a scaled 1920 × 1080 logical TV viewport, window resizing and F11 fullscreen.
 
-## AppImage preview
+**0.1.0-preview.1 is an experimental preview.** The AppImage bundles the frontend and Linux runtime: no manual import, television files or existing browser profile are required. Account pairing, subscription/protected content, measured video resolution/codec, physical Steam Deck controls and long-session stability remain unverified. The logical UI size is not a claim about video resolution.
 
-Download [SPORTFM TV 0.1.0-preview.1 for Linux x86-64](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/download/v0.1.0-preview.1/SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage), make it executable, and launch it normally. [Release notes and verification files](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/tag/v0.1.0-preview.1) accompany the download.
+## Install on Steam Deck or a Linux desktop
 
-AppImage SHA-256: `08aa347b05ed32273faee7586f66ca6248943fe5b8a2b655a545b52a079432a7`. In Steam, add it as a non-Steam application and leave Proton/Wine compatibility disabled. Steam Gaming Mode enables fullscreen automatically; F11 toggles fullscreen on the desktop.
+1. Download the AppImage above and mark it executable in its file properties.
+2. Launch it in Desktop Mode. For Gaming Mode, add the AppImage as a non-Steam application.
+3. **Leave Proton/Wine compatibility disabled:** this is a native Linux x86-64 application.
 
-If FUSE is unavailable:
+Steam Gaming Mode opens fullscreen automatically. On the desktop, press **F11** to enter or leave fullscreen. The controller bridge maps the D-pad/left stick to arrow keys, **A** to Enter and **B** to Escape. These mappings are implemented; testing on physical Steam Deck hardware is still needed.
+
+If FUSE is unavailable, launch from the directory containing the file:
 
 ```sh
+chmod +x SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage
 APPIMAGE_EXTRACT_AND_RUN=1 ./SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage
 ```
 
-The runtime and TV frontend are included. No importing or copying a television/browser profile is required. First launch may prepare the official playback component and restart once. Normal account sign-in remains necessary for account features. This AppImage still requires a physical Steam Deck test; free playback confirmation relates to the original Linux host checkpoint.
+Internet access is needed for the provider's catalogue and streams. First graphical launch may prepare the official playback component and restart once. Sign in normally for account features. No account session, cookies, passwords, user tokens or television provisioning are imported or included.
 
-## Build and validate
+## Verify the download
+
+Published AppImage SHA-256:
+
+```text
+08aa347b05ed32273faee7586f66ca6248943fe5b8a2b655a545b52a079432a7
+```
+
+The release includes `SHA256SUMS`, build information and the AppImage-runtime source archive. A headless integrity check works without a display or network and does not create an account profile:
+
+```sh
+APPIMAGE_EXTRACT_AND_RUN=1 ./SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage --check
+```
+
+The published CI build passed **21 automated tests**, extraction and file-hash checks, desktop/AppStream validation and the actual packaged `--check`. This does not replace playback testing on the receiving device. Source used for the release: [`337d5d2`](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/commit/337d5d205bbd6eeb21a2b2c5974c27c9581047e9).
+
+The preview requires Linux x86-64, ordinary GTK/NSS/GBM/audio libraries and Chromium-compatible user namespaces. Chromium sandboxing, context isolation and disabled Node integration remain in place. A sandbox problem is reported rather than silently bypassed. The host does not emulate TV DRM or change service entitlements.
+
+## Build from source
 
 ```sh
 npm run prepare:provider
@@ -34,24 +57,26 @@ python3 -m unittest discover -s packaging/test -p '*_test.py'
 npm run build:appimage
 ```
 
-The fixed non-personal provider archive in vendor/sportfm-tv is checked file by file, safely extracted and staged separately from user data. The build downloads only pinned runtime/tools with SHA-256 verification. Run the AppImage with --check for a headless, FUSE-free integrity test. This path does not create a profile or use the network.
+The generic static frontend archive is checksum pinned, safely extracted and checked file by file. Runtime and build-tool downloads are also pinned by SHA-256. Build output is placed in `dist/`; the optional local development runner is separate from the portable launcher. See [research checkpoint](docs/RESEARCH.md) for artifact identities and observation limits.
 
-The host needs ordinary GTK/NSS/GBM/audio libraries and Chromium-compatible user namespaces. A sandbox failure is reported rather than silently disabling sandboxing. The older administrator sandbox helper is used only by the optional local development runner; the portable launcher does not depend on it.
+## Ελληνικά
 
-## Verification
+Το SPORTFM TV for Linux μεταφέρει την **αυθεντική τηλεοπτική διεπαφή** σε εφαρμογή για Steam Deck, Steam Machine και άλλες φορητές κονσόλες Linux. Δεν είναι ανασχεδιασμένος κατάλογος ή απλό στιγμιότυπο: η αρχική φορτώνει τα τρέχοντα δεδομένα της υπηρεσίας. Η αναπαραγωγή δωρεάν περιεχομένου επιβεβαιώθηκε από χρήστη στο Linux.
 
-- Original TV home rendered at logical 1920 × 1080, with 459 DOM elements and 64 buttons in the initial observation.
-- Original package HTML, JS and CSS were read through the paired TV's normal application-resource interface. No key material or account state was exported.
-- Asset-tampering and viewport checks pass.
-- Free playback: user-confirmed. Controller hardware, sign-in, protected playback and physical Steam Deck playback: pending. Packaging headless/extraction checks are available separately.
+### Εγκατάσταση
 
-See [research checkpoint](docs/RESEARCH.md) for reproducible artifact identities and analysis limits.
+Κατέβασε το [AppImage 0.1.0-preview.1](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/download/v0.1.0-preview.1/SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage), ενεργοποίησε την άδεια εκτέλεσης και άνοιξέ το. Για το Gaming Mode πρόσθεσέ το στη βιβλιοθήκη ως παιχνίδι εκτός Steam, **χωρίς ενεργοποιημένο Proton**. Το runtime και τα σταθερά αρχεία της TV εφαρμογής περιλαμβάνονται ήδη· δεν χρειάζεται εισαγωγή αρχείων από τηλεόραση ή αντιγραφή προφίλ.
 
-## Credits
+Στο Gaming Mode ενεργοποιείται πλήρης οθόνη. Στην επιφάνεια εργασίας χρησιμοποιείται το **F11**. Το D-pad ή ο αριστερός μοχλός αντιστοιχεί στα βελάκια, το **A** στο Enter και το **B** στο Escape. Αν λείπει το FUSE, χρησιμοποίησε την εντολή `APPIMAGE_EXTRACT_AND_RUN=1` του παραδείγματος παραπάνω.
 
-SPORTFM TV and its interface remain the property of their respective owners. The Linux host uses Electron for Content Security and existing MIT-licensed SteamDeckConsoleAPPS controller/runtime components. This project is independent and is not an official SPORTFM application.
+### Τι έχει ελεγχθεί
 
+Η δημοσιευμένη έκδοση πέρασε 21 αυτοματοποιημένους ελέγχους και έλεγχο του πραγματικού εξαγόμενου πακέτου. **Η νέα έκδοση AppImage δεν έχει ακόμη δοκιμαστεί σε φυσικό Steam Deck.** Παραμένουν προς επιβεβαίωση η σύζευξη λογαριασμού, το συνδρομητικό/προστατευμένο περιεχόμενο, η πραγματική ανάλυση βίντεο και η σταθερότητα μεγάλης διάρκειας. Η ένδειξη 1920 × 1080 αφορά τη λογική διάσταση του UI.
 
-## Third-party frontend and notices
+Η πρώτη εκκίνηση μπορεί να προετοιμάσει το επίσημο στοιχείο αναπαραγωγής και να κάνει μία επανεκκίνηση της εφαρμογής. Χρησιμοποιείται δικό της προφίλ, χωρίς εισαγωγή προσωπικών δεδομένων ή διαπιστευτηρίων άλλης συσκευής. Για λειτουργίες λογαριασμού συνδέεσαι κανονικά μέσα στην εφαρμογή.
 
-The Linux host is our independently written MIT-licensed code. The bundled original SPORTFM TV interface and branding retain their original ownership and notices and are not relicensed as our MIT code. The fixed generic frontend contains no user data or provider partner credential. Full core-js MIT, Shaka/Closure Apache-2.0, Sofia Sans OFL and runtime notices accompany the package. See [packaging notice](packaging/NOTICE.md) and [provider notice](vendor/sportfm-tv/NOTICE.md).
+## Credits and license boundaries
+
+The independently written Linux host is MIT licensed. The original SPORTFM TV frontend and branding retain their original ownership and notices and are **not relicensed as our MIT code**. This is an independent compatibility project, not an official SPORTFM application.
+
+Electron for Content Security, Electron/Chromium, core-js, Shaka/Closure and Sofia Sans retain their respective licenses. Full MIT, Apache-2.0, OFL and runtime notices accompany the package. See [packaging notice](packaging/NOTICE.md) and [provider notice](vendor/sportfm-tv/NOTICE.md).
