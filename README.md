@@ -12,7 +12,9 @@ The host provides controller-to-remote input, a scaled 1920 × 1080 television v
 
 ## AppImage preview
 
-Download the native Linux x86-64 AppImage from Releases, make it executable, and launch it normally. In Steam, add it as a non-Steam application and leave Proton/Wine compatibility disabled. Steam Gaming Mode enables fullscreen automatically; F11 toggles fullscreen on the desktop.
+Download [SPORTFM TV 0.1.0-preview.1 for Linux x86-64](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/download/v0.1.0-preview.1/SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage), make it executable, and launch it normally. [Release notes and verification files](https://github.com/SteamDeckConsoleAPPS/SPORTFM-TV-Linux/releases/tag/v0.1.0-preview.1) accompany the download.
+
+AppImage SHA-256: `08aa347b05ed32273faee7586f66ca6248943fe5b8a2b655a545b52a079432a7`. In Steam, add it as a non-Steam application and leave Proton/Wine compatibility disabled. Steam Gaming Mode enables fullscreen automatically; F11 toggles fullscreen on the desktop.
 
 If FUSE is unavailable:
 
