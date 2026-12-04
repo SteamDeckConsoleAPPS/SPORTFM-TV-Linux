@@ -1,0 +1,100 @@
+name: Publish SPORTFM standalone preview
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-preview-1.yml]
+permissions:
+  contents: write
+concurrency:
+  group: sportfm-preview-1-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the reviewed standalone source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 337d5d205bbd6eeb21a2b2c5974c27c9581047e9
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check immutable release destination
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == SteamDeckConsoleAPPS/SPORTFM-TV-Linux ]]
+          [[ $(node -p 'require("./package.json").version') == 0.1.0-preview.1 ]]
+          if gh release view v0.1.0-preview.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite it.' >&2
+            exit 73
+          fi
+      - name: Retrieve pinned public AppImage build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/ci-tools
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o build/ci-tools/appimagetool-x86_64.AppImage
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o build/ci-tools/runtime-x86_64
+          printf '%s\n' 'e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  build/ci-tools/appimagetool-x86_64.AppImage' '617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  build/ci-tools/runtime-x86_64' | sha256sum --check --strict
+      - name: Verify fixed provider material and test host and packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run prepare:provider
+          npm test
+          npm run test:packaging
+          python3 -m unittest discover -s packaging/test -p '*_test.py'
+      - name: Build with pinned tooling
+        env:
+          SOURCE_REVISION: 337d5d205bbd6eeb21a2b2c5974c27c9581047e9
+          SOURCE_DATE_EPOCH: '0'
+          APPIMAGETOOL_PATH: ${{ github.workspace }}/build/ci-tools/appimagetool-x86_64.AppImage
+          APPIMAGE_RUNTIME_PATH: ${{ github.workspace }}/build/ci-tools/runtime-x86_64
+        run: npm run build:appimage
+      - name: Verify the actual extracted release and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check --strict SPORTFM-TV-Linux-0.1.0-preview.1-x86_64-SHA256SUMS)
+          [[ $(find dist -maxdepth 1 -type f | wc -l) == 4 ]]
+          mkdir -p build/release-verification
+          (cd build/release-verification && ../../dist/SPORTFM-TV-Linux-0.1.0-preview.1-x86_64.AppImage --appimage-extract >/dev/null)
+          build/release-verification/squashfs-root/AppRun --check
+          python3 - <<'PYVERIFY'
+          import hashlib,json,pathlib
+          app=pathlib.Path('build/release-verification/squashfs-root/opt/sportfm-tv-linux')
+          m=json.loads((app/'package-manifest.json').read_text())
+          assert m['sourceRevision']=='337d5d205bbd6eeb21a2b2c5974c27c9581047e9'
+          assert m['credentialFree'] and m['bootstrapIncluded'] and m['providerAssetsInPublicSource']
+          assert not m['containsAccountSession'] and not m['containsProviderClientCredential']
+          for item in m['files']:
+              assert hashlib.sha256((app/item['path']).read_bytes()).hexdigest()==item['sha256']
+          for item in m['providerFiles']:
+              data=(app/'provider-frontend'/item['path']).read_bytes()
+              assert len(data)==item['bytes'] and hashlib.sha256(data).hexdigest()==item['sha256']
+          print('RELEASE_SOURCE_AND_MATERIALS_VERIFIED')
+          PYVERIFY
+      - name: Publish new prerelease without overwriting existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > build/release-notes.md <<'NOTES'
+          First standalone Linux x86_64 AppImage preview of SPORTFM TV, with the fixed generic TV frontend and playback runtime included. No manual bootstrap import is needed.
+
+          The app preserves the original TV interface and adds gamepad input, a scaled handheld viewport and F11 fullscreen. Free-content playback was confirmed on the development Linux PC. Normal account linking, entitled protected playback, physical Steam Deck controls, measured resolution and long-session stability remain pending; this is an experimental prerelease.
+
+          No account profile, cookies, passwords, session tokens, device provisioning, CDM binary or protected media are included. Sign in with your own account where required. Playback-component preparation may restart the application once on first launch. Keep Proton/Wine compatibility disabled for this native Linux AppImage.
+
+          Provider ownership is retained separately from the Linux host's MIT license. Bundled core-js MIT, Shaka/Closure Apache-2.0, Sofia Sans OFL, Electron/Chromium and runtime-source notices are included. Runtime dependencies are checked against fixed SHA-256 manifests. Download verification hashes and corresponding runtime sources accompany this release.
+
+          Reviewed source: `337d5d205bbd6eeb21a2b2c5974c27c9581047e9`. CI tests the host and packaging, checks actual extracted application hashes and runs the FUSE-free package check before publication. Compare the download with the accompanying SHA-256 file.
+          NOTES
+          gh release create v0.1.0-preview.1 dist/* --repo "$GITHUB_REPOSITORY" --target 337d5d205bbd6eeb21a2b2c5974c27c9581047e9 --title 'SPORTFM TV for Linux 0.1.0-preview.1' --notes-file build/release-notes.md --prerelease --latest=false
